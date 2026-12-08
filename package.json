@@ -1,0 +1,13 @@
+{
+  "urls": [
+    [
+      "nextiot/__init__.py",
+      "github:nextlabs-iot/nextiot-micropython/nextiot/__init__.py"
+    ],
+    [
+      "nextiot/mqtt.py",
+      "github:nextlabs-iot/nextiot-micropython/nextiot/mqtt.py"
+    ]
+  ],
+  "version": "0.6.0"
+}

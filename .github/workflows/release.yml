@@ -1,0 +1,31 @@
+name: Release
+
+on:
+  push:
+    tags: ["[0-9]+.[0-9]+.[0-9]+"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      - name: Zip the library (one folder, as Arduino IDE's Add .ZIP Library expects)
+        run: |
+          mkdir dist
+          git archive --format=zip --prefix="nextiot-micropython/" --output "dist/nextiot-micropython-${GITHUB_REF_NAME}.zip" HEAD
+      - name: Release notes from the changelog
+        run: |
+          awk -v version="${GITHUB_REF_NAME}" '
+            $0 == "## " version { keep = 1; next }
+            /^## / { keep = 0 }
+            keep
+          ' CHANGELOG.md > notes.md
+          test -s notes.md || { echo "CHANGELOG.md has no section for ${GITHUB_REF_NAME}"; exit 1; }
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "${GITHUB_REF_NAME}" dist/* --title "${GITHUB_REF_NAME}" --notes-file notes.md --verify-tag
